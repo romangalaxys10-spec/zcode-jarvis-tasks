@@ -53,6 +53,16 @@ python3 scripts/jarvis_tasks.py stop --id <id>
 | `failed` | finished not ok |
 | `stopped` | user cancelled |
 
+## Needs-you chain (wired)
+
+`need` now fans out, unless `--no-fanout`:
+
+1. Mirror to [[attention-inbox]] (`--source jarvis-tasks --ref <task-id>`).
+2. [[jarvis-voice]] speaks "Needs you. <question>".
+3. [[phone-bridge]] Telegram ping, only if `~/.config/zcode-phone-bridge/config.json` exists.
+
+Resolve in the inbox, or `finish`/`stop` the task. `--no-fanout` is for tests.
+
 ## Hard rules
 
 1. Max 3 fix attempts on the same cause, then `failed`.

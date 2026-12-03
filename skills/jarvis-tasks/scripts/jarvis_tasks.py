@@ -171,6 +171,47 @@ def cmd_stall(args) -> None:
     print(json.dumps({"ok": True, "task": t}))
 
 
+def fanout_need(task_id: str, kind: str, title: str, question: str) -> None:
+    """Best-effort: mirror to attention-inbox, speak, Telegram. Never raise."""
+    import subprocess
+    here = Path(__file__).resolve()
+    # scripts -> skill -> skills -> plugin -> plugins
+    plugins = here.parents[4]
+    attn = plugins / "attention-inbox" / "skills" / "attention-inbox" / "scripts" / "attention.py"
+    voice = plugins / "jarvis-voice" / "skills" / "jarvis-voice" / "scripts" / "jarvis_voice.py"
+    tg = plugins / "phone-bridge" / "skills" / "phone-bridge" / "scripts" / "tg_notify.py"
+    kind_inbox = "approval" if kind == "approval" else "question"
+    line = question or title
+    try:
+        if attn.exists():
+            subprocess.run(
+                ["python3", str(attn), "add", "--kind", kind_inbox,
+                 "--title", (title or task_id)[:80],
+                 "--detail", line[:400],
+                 "--source", "jarvis-tasks", "--ref", task_id],
+                capture_output=True, timeout=5,
+            )
+    except Exception:
+        pass
+    try:
+        if voice.exists():
+            subprocess.Popen(
+                ["python3", str(voice), "speak", f"Needs you. {line[:120]}"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+    except Exception:
+        pass
+    try:
+        if tg.exists():
+            subprocess.Popen(
+                ["python3", str(tg), "--status", "info",
+                 "--text", f"Needs you ({kind}): {line[:180]}"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+    except Exception:
+        pass
+
+
 def cmd_need(args) -> None:
     items = load()
     t = find(items, args.id)
@@ -179,6 +220,8 @@ def cmd_need(args) -> None:
     t["updated_at"] = int(time.time())
     save(items)
     log_event("need", t["id"], need_kind=args.kind, question=t["note"][:200])
+    if not getattr(args, "no_fanout", False):
+        fanout_need(t["id"], args.kind, t.get("title", ""), t.get("note", ""))
     print(json.dumps({"ok": True, "task": t}))
 
 
@@ -216,6 +259,7 @@ def main() -> None:
     n.add_argument("--id", required=True)
     n.add_argument("--kind", choices=["approval", "answer"], required=True)
     n.add_argument("--question", default="")
+    n.add_argument("--no-fanout", action="store_true", help="do not mirror to inbox/voice/telegram")
 
     args = p.parse_args()
     {
