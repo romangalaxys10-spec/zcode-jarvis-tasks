@@ -1,0 +1,8 @@
+{
+  "name": "jarvis-tasks",
+  "version": "0.1.0",
+  "description": "AntiGem Jarvis task grammar for ZCode: hand a big job to a subagent, track it in a JSONL ledger with states (starting, running, needs-approval, stalled, done, failed), and never wait inside the current turn. Complements night-shift (overnight batch) with interactive hand-off.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

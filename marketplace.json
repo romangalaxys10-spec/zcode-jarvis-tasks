@@ -1,0 +1,13 @@
+{
+  "name": "jarvis-tasks-marketplace",
+  "plugins": [
+    {
+      "name": "jarvis-tasks",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "AntiGem Jarvis task grammar: delegate a job, record running/needs-approval/stalled/done, never wait in-turn.",
+      "displayName": "Jarvis Tasks",
+      "category": "productivity"
+    }
+  ]
+}
